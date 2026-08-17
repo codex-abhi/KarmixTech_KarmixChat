@@ -1,0 +1,4 @@
+<?php
+require_once __DIR__.'/../config/db.php';require_once __DIR__.'/../config/auth.php';$me=require_login();header('Content-Type: application/json; charset=utf-8');
+$stmt=$conn->prepare("SELECT c.id,c.updated_at,u.id AS user_id,u.name,u.profile_image,(SELECT message FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) last_message,(SELECT created_at FROM messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) last_time FROM conversations c JOIN users u ON u.id=IF(c.user_one=?,c.user_two,c.user_one) WHERE c.user_one=? OR c.user_two=? ORDER BY c.updated_at DESC,c.id DESC");$stmt->bind_param('iii',$me,$me,$me);$stmt->execute();echo json_encode(['success'=>true,'history'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);
+?>

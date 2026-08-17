@@ -1,0 +1,3 @@
+<?php
+require_once __DIR__.'/../config/db.php';require_once __DIR__.'/../config/auth.php';$me=require_login();header('Content-Type: application/json; charset=utf-8');$cid=(int)($_GET['id']??0);$stmt=$conn->prepare('SELECT id,title FROM ai_conversations WHERE id=? AND user_id=?');$stmt->bind_param('ii',$cid,$me);$stmt->execute();if(!$stmt->get_result()->fetch_assoc()){echo json_encode(['success'=>false,'message'=>'Conversation not found.']);exit;}$stmt=$conn->prepare('SELECT id,role,content,created_at FROM ai_messages WHERE conversation_id=? ORDER BY id ASC');$stmt->bind_param('i',$cid);$stmt->execute();echo json_encode(['success'=>true,'messages'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);
+?>

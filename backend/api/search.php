@@ -1,0 +1,3 @@
+<?php
+require_once __DIR__.'/../config/db.php';require_once __DIR__.'/../config/auth.php';$me=require_login();header('Content-Type: application/json; charset=utf-8');$q=trim($_GET['q']??'');if($q===''){echo json_encode(['success'=>true,'results'=>[]]);exit;}$like='%'.$q.'%';$stmt=$conn->prepare('SELECT id,content,created_at FROM ai_messages am JOIN ai_conversations ac ON ac.id=am.conversation_id WHERE ac.user_id=? AND content LIKE ? ORDER BY am.id DESC LIMIT 30');$stmt->bind_param('is',$me,$like);$stmt->execute();echo json_encode(['success'=>true,'results'=>$stmt->get_result()->fetch_all(MYSQLI_ASSOC)]);
+?>
